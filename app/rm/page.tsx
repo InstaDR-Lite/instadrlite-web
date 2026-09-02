@@ -25,23 +25,23 @@ export default function RoomFinderPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#edf1f7] flex items-center justify-center p-4">
-      <div className="w-full max-w-[480px] flex flex-col gap-4">
-
-        {/* Header */}
-        <div className="flex items-center px-2">
+    <div className="min-h-screen bg-[#edf1f7] flex items-center justify-center px-4 pt-[54px] pb-4">
+      <header className="fixed top-0 left-0 right-0 z-40 h-[54px] flex items-center px-6
+                         bg-[#edf1f7] border-b border-[rgba(0,80,40,0.18)]">
         <Image
           src="/instaroom-wordmark-8-currentcolor.svg"
           alt="InstaRoom logo"
           width={122}
           height={30}
         />
-        </div>
+      </header>
+
+      <div className="w-full max-w-[480px] flex flex-col gap-4">
 
         {/* Enter room by slug */}
         <div className="bg-[#F5F0E8] border border-[rgba(0,80,40,0.18)] p-5 flex flex-col gap-3">
           <div className="text-[10px] font-mono tracking-widest uppercase text-[#7A9A7A]">
-            // enter a room
+            {'// enter a room'}
           </div>
           <div className="text-base font-semibold text-[#1A2E1A]">
             Have a room link?
@@ -62,7 +62,7 @@ export default function RoomFinderPage() {
           </div>
 
           {error && (
-            <p className="font-mono text-[11px] text-[#CC2200]">// {error}</p>
+            <p className="font-mono text-[11px] text-[#CC2200]">{'// '}{error}</p>
           )}
 
           <button
@@ -87,7 +87,7 @@ export default function RoomFinderPage() {
         {/* Search by provider name */}
         <div className="bg-[#F5F0E8] border border-[rgba(0,80,40,0.18)] p-5 flex flex-col gap-3">
           <div className="text-[10px] font-mono tracking-widest uppercase text-[#7A9A7A]">
-            // find a provider
+            {'// find a provider'}
           </div>
           <div className="text-base font-semibold text-[#1A2E1A]">
             Search by provider name
@@ -107,15 +107,12 @@ export default function RoomFinderPage() {
                        tracking-widest uppercase font-mono text-[#7A9A7A]
                        cursor-not-allowed opacity-50"
           >
-            [ Search → ] // coming soon
+            {'[ Search → ] // coming soon'}
           </button>
         </div>
 
         <p className="text-center text-[10px] font-mono text-[#7A9A7A]">
-          powered by{' '}
-          <a href="https://getinstaroom.com" className="text-[#007A40] hover:underline">
-            getinstaroom.com
-          </a>
+          powered by instaroom.link
         </p>
 
       </div>

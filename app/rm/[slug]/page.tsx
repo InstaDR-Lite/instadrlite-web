@@ -309,10 +309,10 @@ export default function ProviderRoomPage() {
 
   // ── Main tabbed view ─────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#edf1f7] items-center flex flex-col w-full">
+    <div className="min-h-screen bg-[#edf1f7] items-center flex flex-col w-full pt-[78px]">
 
-      {/* Top nav */}
-      <div className="max-w-[608px] mx-auto w-full  flex items-center justify-between px-2 py-3 bg-[#edf1f7] border-b border-[rgba(0,80,40,0.18)]">
+      {/* Fixed top nav */}
+      <div className="fixed top-0 left-0 right-0 z-24 h-[54px] flex items-center justify-between px-6 bg-[#edf1f7] border-b border-[rgba(0,80,40,0.18)]">
         <Image
           src="/instaroom-wordmark-8-currentcolor.svg"
           alt="InstaRoom logo"
@@ -323,7 +323,7 @@ export default function ProviderRoomPage() {
       </div>
 
       {/* Fixed tab bar */}
-      <div className="sticky max-w-[608px] mx-auto w-full top-0 z-10 bg-[#F5F0E8] border-b border-l border-r border-[rgba(0,80,40,0.18)]">
+  <div className="sticky max-w-[608px] mx-auto w-full top-[54px] z-10 bg-[#F5F0E8] border border-[rgba(0,80,40,0.18)]">
         <div className="max-w-[608px] mx-auto flex w-full">
           {(['profile','book','room'] as ActiveTab[]).map(tab => (
             <button
