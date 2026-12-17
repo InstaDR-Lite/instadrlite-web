@@ -263,12 +263,13 @@ export default function PatientGatePage() {
           stream={remoteStream}
           status={sessionStatus}
           waitingText="Waiting on provider to start the session."
+          fit="auto"
         />
       </WebRTCSafetyBoundary>
 
 
-      {/* Local Feed Pipeline Display Picture-in-Picture (Always Mounted) */}
-      <div className="absolute bottom-6 right-6 w-[240px] h-[135px] bg-[#141A14]  shadow-2xl z-50">
+      {/* Local Feed Pipeline Display Picture-in-Picture (Always Mounted), bottom right inside the remote card */}
+      <div className="absolute bottom-[108px] right-11 w-[240px] h-[135px] rounded-xl overflow-hidden border border-[rgba(221,234,229,0.22)] bg-[#141A14] shadow-2xl shadow-black/50 z-50">
         {/* Guard the local PiP container independently */}
         <WebRTCSafetyBoundary>
           <video
@@ -279,7 +280,7 @@ export default function PatientGatePage() {
             playsInline
             muted
             // 🚀 Force Chrome to keep a live hardware layer composited on Attempt 0
-            style={{ display: 'block', visibility: localStream ? 'visible' : 'hidden', border: '1px solid rgba(0, 139, 139)' }}
+            style={{ display: 'block', visibility: localStream ? 'visible' : 'hidden' }}
             className="w-full h-full object-cover scale-x-[-1]"
           />
         </WebRTCSafetyBoundary>
