@@ -17,6 +17,8 @@ interface RemoteVideoProps {
    *   blurred copy of the same video behind it so the sides are not empty bars. Updates when the phone rotates or the
    *   window is resized.
    * - 'cover' or 'contain': always that.
+   * With 'auto' (the provider's view) the video also gets a frame: a landscape video sits in a rounded card inset from the
+   * edges, and a portrait video from a phone sits in a phone-shaped frame, so it looks like the patient's app.
    */
   fit?: Fit | 'auto';
 }
@@ -33,7 +35,11 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
   const boxRef = useRef<HTMLDivElement>(null);
   // Until the first frame tells us its shape, show the whole picture: nothing gets cropped by mistake.
   const [autoFit, setAutoFit] = useState<Fit>('contain');
+  // The incoming video's size, for the phone frame's shape.
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const resolved: Fit = fit === 'auto' ? autoFit : fit;
+  const framed = fit === 'auto';
+  const phone = framed && !!stream && resolved === 'contain' && !!size && size.h > size.w;
 
   useEffect(() => {
     const videoElement = remoteVideoRef.current;
@@ -73,6 +79,7 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
         logged = dims;
       }
       setAutoFit(next);
+      setSize((s) => (s && s.w === video.videoWidth && s.h === video.videoHeight ? s : { w: video.videoWidth, h: video.videoHeight }));
     };
 
     video.addEventListener('loadedmetadata', update);
@@ -104,8 +111,17 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
     return '// initializing pipeline...';             // provider default
   })();
 
+  const video = (
+    <video
+      ref={remoteVideoRef}
+      autoPlay
+      playsInline
+      className={`absolute inset-0 w-full h-full ${phone ? 'object-cover' : resolved === 'contain' ? 'object-contain' : 'object-cover'}`}
+    />
+  );
+
   return (
-    <div ref={boxRef} className="flex-1 relative bg-[#080B08] min-h-0 overflow-hidden">
+    <div ref={boxRef} className={`flex-1 relative bg-[#080B08] min-h-0 overflow-hidden ${framed ? 'p-7' : ''}`}>
       {showBackdrop && (
         <video
           ref={backdropRef}
@@ -117,12 +133,26 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
         />
       )}
 
-      <video
-        ref={remoteVideoRef}
-        autoPlay
-        playsInline
-        className={`absolute inset-0 w-full h-full ${resolved === 'contain' ? 'object-contain' : 'object-cover'}`}
-      />
+      {phone ? (
+        // A phone held upright: a phone-shaped frame, the height of the tile less some room above and below.
+        <div className="relative h-full flex items-center justify-center py-4">
+          <div
+            className="relative h-full max-w-full overflow-hidden rounded-[44px] border-[10px] border-[#111511] bg-black shadow-2xl shadow-black/60"
+            style={{ aspectRatio: `${size!.w} / ${size!.h}` }}
+          >
+            {video}
+            {/* The camera notch, so it reads as a phone */}
+            <span aria-hidden="true" className="absolute top-2.5 left-1/2 -translate-x-1/2 w-[72px] h-[20px] rounded-full bg-[#111511] z-10" />
+          </div>
+        </div>
+      ) : framed ? (
+        // Web: a rounded card inset from the edges.
+        <div className="relative h-full w-full overflow-hidden rounded-2xl border border-[rgba(221,234,229,0.12)] bg-[#0C100C] shadow-2xl shadow-black/40">
+          {video}
+        </div>
+      ) : (
+        video
+      )}
 
       {overlayText && (
         <div className="flex-1 absolute inset-0 flex items-center justify-center">
