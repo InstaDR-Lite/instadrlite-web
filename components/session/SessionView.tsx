@@ -97,7 +97,7 @@ export default function SessionView({
 
       {/* video stuff wrapped in our silent guard */}
       <WebRTCSafetyBoundary>
-        <RemoteVideo stream={remoteStream} status={session.status} />
+        <RemoteVideo stream={remoteStream} status={session.status} fit="auto" />
       </WebRTCSafetyBoundary>
 
       {/* Local PiP — top right, guarded independently */}
