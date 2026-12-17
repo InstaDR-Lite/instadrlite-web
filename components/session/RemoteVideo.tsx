@@ -13,9 +13,8 @@ interface RemoteVideoProps {
   /**
    * How the remote video fills its tile.
    * - 'auto': decided from the shape of the video that arrives, not the device. Same orientation as the tile (web to web,
-   *   both landscape) fills it edge to edge; a different one (a phone held upright in a wide tile) is shown whole, with a
-   *   blurred copy of the same video behind it so the sides are not empty bars. Updates when the phone rotates or the
-   *   window is resized.
+   *   both landscape) fills it edge to edge; a different one (a phone held upright in a wide tile) is shown whole.
+   *   Updates when the phone rotates or the window is resized.
    * - 'cover' or 'contain': always that.
    * With 'auto' (the provider's view) the video also gets a frame: a landscape video sits in a rounded card inset from the
    * edges, and a portrait video from a phone keeps the phone's shape, centered with rounded corners.
@@ -31,7 +30,6 @@ export function chooseFit(videoWidth: number, videoHeight: number, boxWidth: num
 
 export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: RemoteVideoProps) {
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
-  const backdropRef = useRef<HTMLVideoElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   // Until the first frame tells us its shape, show the whole picture: nothing gets cropped by mistake.
   const [autoFit, setAutoFit] = useState<Fit>('contain');
@@ -94,15 +92,6 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
     };
   }, [fit, stream]);
 
-  // The blurred backdrop shows the same stream. It is muted, so the sound plays once.
-  const showBackdrop = fit === 'auto' && resolved === 'contain' && !!stream;
-  useEffect(() => {
-    const backdrop = backdropRef.current;
-    if (!backdrop) return;
-    backdrop.srcObject = showBackdrop ? stream : null;
-    if (showBackdrop) backdrop.play().catch(() => { /* decorative; the main video carries the call */ });
-  }, [showBackdrop, stream]);
-
   // Resolve overlay text
   const overlayText = (() => {
     if (stream) return null;                          // stream active — no overlay
@@ -112,7 +101,7 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
   })();
 
   // One video element in one place for every shape. Swapping wrappers would make React replace the element and drop the
-  // stream (the frame came up empty while the blurred backdrop played), so only the wrappers' classes change.
+  // stream (the frame came up empty), so only the wrappers' classes change.
   const frameClass = phone
     ? 'relative h-full max-w-full overflow-hidden rounded-[32px] bg-black'
     : framed
@@ -121,17 +110,6 @@ export function RemoteVideo({ stream, status, waitingText, fit = 'cover' }: Remo
 
   return (
     <div ref={boxRef} className={`flex-1 relative bg-[#080B08] min-h-0 overflow-hidden ${phone ? 'px-7 py-6' : framed ? 'p-7' : ''}`}>
-      {showBackdrop && (
-        <video
-          ref={backdropRef}
-          aria-hidden="true"
-          autoPlay
-          playsInline
-          muted
-          className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-50 pointer-events-none"
-        />
-      )}
-
       {/* Web: a rounded card inset from the edges. Phone held upright: the phone's shape, centered. */}
       <div className={framed ? 'relative h-full w-full flex items-center justify-center' : 'absolute inset-0'}>
         <div className={frameClass} style={phone && size ? { aspectRatio: `${size.w} / ${size.h}` } : undefined}>
