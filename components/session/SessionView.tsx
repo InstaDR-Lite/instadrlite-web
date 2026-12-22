@@ -97,19 +97,19 @@ export default function SessionView({
 
       {/* video stuff wrapped in our silent guard */}
       <WebRTCSafetyBoundary>
-        <RemoteVideo stream={remoteStream} status={session.status} />
+        <RemoteVideo stream={remoteStream} status={session.status} fit="auto" />
       </WebRTCSafetyBoundary>
 
-      {/* Local PiP — top right, guarded independently */}
+      {/* Local PiP — top right inside the remote card, guarded independently */}
       <WebRTCSafetyBoundary
         fallbackFallback={
-          <div className="absolute top-[64px] right-4 w-[240px] h-[135px] border border-red-500/30 bg-[#0C100C] flex items-center justify-center">
+          <div className="absolute top-[88px] right-11 w-[240px] h-[135px] rounded-xl border border-red-500/30 bg-[#0C100C] flex items-center justify-center">
             <span className="text-[10px] text-zinc-500">Cam Error</span>
           </div>
         }
       >
         <div
-          className="absolute top-[64px] right-4 w-[240px] h-[135px] border border-[rgba(221,234,229,0.22)] bg-[#0C100C] overflow-hidden"
+          className="absolute top-[88px] right-11 w-[240px] h-[135px] rounded-xl border border-[rgba(221,234,229,0.22)] bg-[#0C100C] overflow-hidden shadow-2xl shadow-black/50 z-10"
           style={{ transform: 'scaleX(-1)' }}
         >
           <video
@@ -118,7 +118,6 @@ export default function SessionView({
             autoPlay
             muted
             playsInline
-            style={{ border: '1px solid rgba(0, 139, 139)' }}
             className="w-full h-full object-cover"
           />
         </div>
